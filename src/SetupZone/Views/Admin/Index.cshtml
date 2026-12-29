@@ -1,0 +1,68 @@
+@model AdminDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Admin Dashboard";
+    var metrics = new[]
+    {
+        ("Products", "Total products", Model.TotalProducts),
+        ("Categories", "Categories", Model.Categories),
+        ("Customers", "Registered customers", Model.Customers),
+        ("Discounts", "Active discounts", Model.ActiveDiscounts)
+    };
+}
+
+<section class="metrics" aria-label="Store overview">
+    @foreach (var (areaName, label, count) in metrics)
+    {
+        <a class="admin-panel metric" asp-controller="@("Admin" + areaName)" asp-action="Index"
+           asp-route-activeOnly="@(areaName == "Discounts" ? "true" : null)">
+            <span class="metric-icon"><partial name="_AdminIcon" model="areaName" /></span>
+            <strong>@count</strong>
+            <span>@label</span>
+        </a>
+    }
+</section>
+<section class="admin-panel sales-strip" aria-label="Paid orders">
+    <a asp-controller="AdminOrders" asp-action="Index"><span>Paid orders</span><strong>@Model.OrderCount</strong></a>
+    <a asp-controller="AdminOrders" asp-action="Index" asp-route-status="Pending"><span>Pending</span><strong>@Model.PendingOrders</strong></a>
+    <div><span>Units sold</span><strong>@Model.UnitsSold</strong></div>
+    <div><span>Net sales</span><strong>₪@Model.Sales.ToString("N2", CultureInfo.InvariantCulture)</strong></div>
+</section>
+<a class="admin-panel refund-summary" asp-controller="AdminOrders" asp-action="Index" asp-route-status="Cancelled">
+    <span>Cancelled orders <strong>@Model.CancelledOrders</strong></span>
+    <span>Simulated refunds <strong>₪@Model.Refunded.ToString("N2", CultureInfo.InvariantCulture)</strong></span>
+    @if (Model.LatestCancellation is DateTimeOffset last)
+    {
+        <span>Latest cancellation · @StoreTime.Local(last).ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture) Jerusalem time</span>
+    }
+</a>
+<section class="dashboard-panels">
+    <div class="admin-panel summary-panel">
+        <h2>Catalog visibility</h2>
+        <progress value="@Model.VisibleProducts" max="@Math.Max(1, Model.TotalProducts)" aria-label="Visible products"></progress>
+        <a class="summary-row" asp-controller="AdminProducts" asp-action="Index" asp-route-status="visible">
+            <span>Visible products</span><strong>@Model.VisibleProducts</strong>
+        </a>
+        <a class="summary-row" asp-controller="AdminProducts" asp-action="Index" asp-route-status="hidden">
+            <span>Hidden products</span><strong>@Model.HiddenProducts</strong>
+        </a>
+        <a class="panel-link" asp-controller="AdminProducts" asp-action="Index">Manage products →</a>
+    </div>
+    <div class="admin-panel summary-panel">
+        <h2>Out of stock <span class="pill @(Model.OutOfStock > 0 ? "bad" : "good")">@Model.OutOfStock</span></h2>
+        @if (Model.OutOfStock == 0)
+        {
+            <p class="muted">All products have stock available.</p>
+        }
+        @foreach (var product in Model.RestockList)
+        {
+            <a class="item-cell" asp-controller="AdminInventory" asp-action="Index" asp-route-search="@product.Sku">
+                <partial name="_ProductImage" model="product" />
+                <div><strong>@product.Name</strong><div class="muted">@product.Sku</div></div>
+            </a>
+        }
+        <a class="panel-link" asp-controller="AdminInventory" asp-action="Index" asp-route-availability="out-of-stock">
+            Review inventory →
+        </a>
+    </div>
+</section>

@@ -1,0 +1,37 @@
+@model AdminDiscountForm
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Product.DiscountPercent.HasValue ? "Edit discount" : "Add discount";
+}
+<form asp-action="Edit" asp-route-id="@Model.Product.Id" method="post" class="admin-panel admin-form">
+    <div class="item-cell">
+        <partial name="_ProductImage" model="Model.Product" />
+        <div>
+            <strong>@Model.Product.Name</strong>
+            <p class="muted">@Model.Product.Sku · Base price ₪@Model.Product.Price.ToString("#,##0.##", CultureInfo.InvariantCulture)</p>
+        </div>
+    </div>
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+    <div>
+        <label asp-for="Percent"></label>
+        <input asp-for="Percent" type="number" min="0.01" max="99.99" step="0.01" required class="form-control" />
+        <span asp-validation-for="Percent"></span>
+    </div>
+    <div class="form-grid">
+        <div>
+            <label asp-for="Start"></label>
+            <input asp-for="Start" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" required class="form-control" />
+            <span asp-validation-for="Start"></span>
+        </div>
+        <div>
+            <label asp-for="End"></label>
+            <input asp-for="End" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" required class="form-control" />
+            <span asp-validation-for="End"></span>
+        </div>
+    </div>
+    <p class="muted">Use Jerusalem time. A discount can last up to seven days (168 hours). The base price stays unchanged.</p>
+    <div class="admin-actions">
+        <button type="submit" class="button primary">Save discount</button>
+        <a class="button" asp-action="Index">Cancel</a>
+    </div>
+</form>

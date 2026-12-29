@@ -1,0 +1,27 @@
+@model ProductCard
+<article class="product-card">
+    <div class="card-image">
+        <partial name="_ProductImage" model="Model.Offer.Product" />
+        @if (Model.Offer.Product.StockQuantity == 0)
+        {
+            <span class="stock-badge out-of-stock">Out of Stock</span>
+        }
+        else
+        {
+            <span class="stock-badge in-stock">In stock</span>
+        }
+    </div>
+    <div class="card-info">
+        <p class="eyebrow">@Model.Offer.Product.Category.Name</p>
+        <h2>@Model.Offer.Product.Name</h2>
+        <partial name="_CardRating" model="Model" />
+        <div class="card-action">
+            <partial name="_Price" model="Model.Offer" />
+            <a href="@Url.Action("Details", "Products", new { id = Model.Offer.Product.Id })@Context.Request.QueryString"
+               aria-label="View details for @Model.Offer.Product.Name">
+                View Details <span aria-hidden="true">→</span>
+            </a>
+        </div>
+        <partial name="_PurchaseActions" model="Model.Offer.Product" />
+    </div>
+</article>

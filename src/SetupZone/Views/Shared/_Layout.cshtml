@@ -1,0 +1,82 @@
+@inject StoreSession Store
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · SetupZone</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/product-images.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/catalog.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cart.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/orders.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reviews.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/assistant.css" asp-append-version="true" />
+</head>
+<body id="top">
+    <header class="site-header">
+        <div class="page header-content">
+            <a asp-controller="Home" asp-action="Index" class="brand">
+                <svg width="34" height="32" viewBox="0 0 34 32" aria-hidden="true">
+                    <path fill="#c7aeff" d="M6 2h27l-3 7H3z" />
+                    <path fill="#9669ff" d="M21 9h9L12 23H3z" />
+                    <path fill="#ab86ff" d="M3 23h27l-3 7H0z" />
+                </svg>
+                <span>Setup<b>Zone</b></span>
+            </a>
+            <nav class="d-flex align-items-center" aria-label="Main">
+                <a asp-controller="Home" asp-action="Index" aria-current="@(controller == "Home" ? "page" : null)">Home</a>
+                <a asp-controller="Products" asp-action="Index" aria-current="@(controller == "Products" ? "page" : null)">Shop</a>
+                <a asp-controller="Home" asp-action="Index" asp-fragment="categories">Categories</a>
+                @if (User.IsInRole(ShopRoles.Customer))
+                {
+                    <a asp-controller="Orders" asp-action="Index" aria-current="@(controller == "Orders" ? "page" : null)">My Orders</a>
+                    <partial name="_CartLink" />
+                }
+            </nav>
+            <form id="catalog-form" class="shop-search" role="search" method="get"
+                  asp-controller="Products" asp-action="Index">
+                <input type="search" name="Search" value="@Context.Request.Query["Search"]" maxlength="100"
+                       placeholder="Search products and specs" aria-label="Search products and specs" />
+                <button type="submit" aria-label="Search">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" />
+                    </svg>
+                </button>
+            </form>
+            <partial name="_AccountMenu" />
+        </div>
+    </header>
+    <main class="page">
+        @if (Store.IsTestStore)
+        {
+            <p class="cart-notice" role="status">
+                Test store · Accounts and orders are separate.
+                <a href="https://localhost:7000/Admin">Open the main admin dashboard</a>
+            </p>
+        }
+        @if ((TempData["ShopError"] ?? TempData["CartError"]) is string error)
+        {
+            <p role="alert" class="cart-notice error">@error</p>
+        }
+        @if ((TempData["ShopSuccess"] ?? TempData["CartSuccess"]) is string success)
+        {
+            <p role="status" class="cart-notice">@success</p>
+        }
+        @RenderBody()
+    </main>
+    <footer class="page site-footer">
+        <span>© @DateTime.UtcNow.Year SetupZone</span>
+        <a href="#top">Back to top ↑</a>
+    </footer>
+    <partial name="_Assistant" />
+    <script src="~/js/shop-dialogs.js" asp-append-version="true" defer></script>
+    <script src="~/js/assistant.js" asp-append-version="true" defer></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+@model AdminProductForm
+@{
+    Layout = "_AdminLayout";
+    var editing = Model.Id.HasValue;
+    ViewData["Title"] = editing ? "Edit product" : "Add product";
+}
+
+<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id"
+      method="post" enctype="multipart/form-data" class="admin-panel admin-form">
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+    <div class="form-grid">
+        <div class="full">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" class="form-control" required maxlength="150" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div>
+            <label asp-for="Sku"></label>
+            <input asp-for="Sku" class="form-control" required readonly="@editing" maxlength="32" />
+            <small class="muted">The SKU stays fixed after creation.</small>
+            <span asp-validation-for="Sku"></span>
+        </div>
+        <div>
+            <label asp-for="CategoryId"></label>
+            <select asp-for="CategoryId" class="form-select" required>
+                <option value="">Choose a category</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id">@category.Name</option>
+                }
+            </select>
+            <span asp-validation-for="CategoryId"></span>
+        </div>
+        <div>
+            <label asp-for="Price"></label>
+            <input asp-for="Price" type="number" class="form-control" min="0.01" step="0.01" required />
+            <span asp-validation-for="Price"></span>
+        </div>
+        <div>
+            <label asp-for="StockQuantity"></label>
+            @if (editing)
+            {
+                <input type="hidden" asp-for="OriginalStockQuantity" />
+            }
+            <input asp-for="StockQuantity" type="number" class="form-control" min="0" step="1" required />
+            <span asp-validation-for="StockQuantity"></span>
+        </div>
+        <div class="full">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" class="form-control" required maxlength="1000" rows="3"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div class="full">
+            <label asp-for="Specifications"></label>
+            <textarea asp-for="Specifications" class="form-control" required maxlength="2000" rows="3"></textarea>
+            <small class="muted">Separate specifications with commas.</small>
+            <span asp-validation-for="Specifications"></span>
+        </div>
+        <fieldset class="full product-image-picker">
+            <legend>Product image</legend>
+            @if (editing)
+            {
+                <label class="keep-image">
+                    <input type="radio" name="ImageChoice" value="keep" checked="@(Model.ImageChoice is null or "keep")" />
+                    <span class="sz-photo" data-tile="@Model.CurrentImageTile">
+                        <img src="@Model.CurrentImagePath" alt="Current image of @Model.Name" />
+                    </span>
+                    Keep current image
+                </label>
+            }
+            <div class="product-gallery">
+                @foreach (var photo in AdminProductImage.Gallery)
+                {
+                    <label title="@photo.Label">
+                        <input type="radio" name="ImageChoice" value="@photo.Key" checked="@(Model.ImageChoice == photo.Key)" />
+                        <span class="sz-photo" data-tile="@photo.Tile">
+                            <img src="@photo.Path" alt="@photo.Label" />
+                        </span>
+                    </label>
+                }
+            </div>
+            <span asp-validation-for="ImageChoice"></span>
+        </fieldset>
+        <div class="full">
+            <label asp-for="Upload"></label>
+            <input asp-for="Upload" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" aria-describedby="upload-hint" />
+            <small id="upload-hint" class="muted">A new upload replaces the selection above. Use a still PNG, JPEG or WebP up to 4 MB and 4096 × 4096 pixels.</small>
+            <span asp-validation-for="Upload"></span>
+        </div>
+        <div class="full">
+            <input asp-for="IsVisible" />
+            <label asp-for="IsVisible"></label>
+            <span asp-validation-for="IsVisible"></span>
+        </div>
+    </div>
+    <div class="admin-actions">
+        <button type="submit" class="button primary">@(editing ? "Save changes" : "Add product")</button>
+        <a class="button" asp-action="Index">Cancel</a>
+    </div>
+</form>

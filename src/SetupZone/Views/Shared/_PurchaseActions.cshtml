@@ -1,0 +1,30 @@
+@model Product
+@{
+    var details = ViewContext.RouteData.Values["action"]?.ToString() == "Details";
+}
+@if (Model.StockQuantity > 0 && User.IsInRole(ShopRoles.Customer))
+{
+    <form class="purchase-actions" asp-controller="Cart" asp-action="Add" asp-route-id="@Model.Id" method="post">
+        @if (details)
+        {
+            <label>Quantity
+                <input name="quantity" type="number" min="1" max="@Model.StockQuantity" value="1" required />
+            </label>
+        }
+        else
+        {
+            <input name="quantity" type="hidden" value="1" />
+        }
+        <button type="submit" class="cart-primary">Add to Cart</button>
+        <button type="submit" class="cart-secondary" formaction="@Url.Action("BuyNow", "Cart", new { id = Model.Id })">Buy Now</button>
+    </form>
+}
+else if (Model.StockQuantity > 0 && User.Identity?.IsAuthenticated != true)
+{
+    <div class="purchase-actions">
+        <a class="cart-primary" asp-controller="Account" asp-action="Login"
+           asp-route-returnUrl="@Url.Action("Details", "Products", new { id = Model.Id })"
+           title="Sign in to add this product to your cart">Add to Cart</a>
+        <a class="cart-secondary" asp-controller="Cart" asp-action="BuyNow" asp-route-id="@Model.Id">Buy Now</a>
+    </div>
+}

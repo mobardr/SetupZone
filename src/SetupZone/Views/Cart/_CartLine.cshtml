@@ -1,0 +1,58 @@
+@model CartLine
+@{
+    var product = Model.Offer?.Product;
+}
+<article class="cart-line">
+    @if (product is not null)
+    {
+        <a class="line-photo" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">
+            <partial name="_ProductImage" model="product" />
+        </a>
+    }
+    else
+    {
+        <div class="missing-photo" aria-hidden="true">×</div>
+    }
+    <div class="line-info">
+        @if (product is not null)
+        {
+            <h2><a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">@product.Name</a></h2>
+            <div class="line-unit"><partial name="_Price" model="Model.Offer" /> <span>each</span></div>
+            @if (product.StockQuantity > 0)
+            {
+                <span class="in-stock">@product.StockQuantity in stock</span>
+            }
+        }
+        else
+        {
+            <h2>Unavailable product</h2>
+        }
+    </div>
+    <div class="line-edit">
+        @if (product is not null && product.StockQuantity > 0)
+        {
+            <form method="post" asp-action="Update" asp-route-id="@Model.ProductId" class="quantity-control">
+                <button type="submit" name="quantity" value="@Math.Min(Model.Quantity - 1, product.StockQuantity)"
+                        aria-label="Decrease quantity of @product.Name" disabled="@(Model.Quantity <= 1)">−</button>
+                <output aria-label="Quantity">@Model.Quantity</output>
+                <button type="submit" name="quantity" value="@((long)Model.Quantity + 1)"
+                        aria-label="Increase quantity of @product.Name" disabled="@(Model.Quantity >= product.StockQuantity)">+</button>
+            </form>
+        }
+        else
+        {
+            <span>Qty @Model.Quantity</span>
+        }
+        <form asp-action="Remove" asp-route-id="@Model.ProductId" method="post">
+            <button class="cart-text" type="submit" aria-label="Remove @(product?.Name ?? "unavailable product")">Remove</button>
+        </form>
+    </div>
+    @if (Model.Problem is string message)
+    {
+        <p class="line-error" role="alert">@message</p>
+    }
+    else
+    {
+        <strong class="line-total">₪@Model.LineTotal.ToString("N2", CultureInfo.InvariantCulture)</strong>
+    }
+</article>

@@ -1,0 +1,65 @@
+@model AdminOrdersViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.CustomerId is null ? "Orders" : "Customer orders";
+}
+<form class="admin-toolbar" asp-action="Index" method="get">
+    @if (Model.CustomerId is not null)
+    {
+        <input type="hidden" asp-for="CustomerId" />
+    }
+    <input class="form-control" asp-for="Search" type="search" maxlength="256" aria-label="Search orders"
+           placeholder="Order number, customer or product" />
+    <select asp-for="Status" class="form-select" aria-label="Order status">
+        <option value="">All statuses</option>
+        @foreach (var status in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@status">@status</option>
+        }
+    </select>
+    <button type="submit" class="button primary">Filter</button>
+    <a class="button" asp-action="Index">All orders</a>
+</form>
+<div asp-validation-summary="All" role="alert"></div>
+<section class="admin-panel">
+    @if (Model.Orders.Count == 0)
+    {
+        <p class="empty-state">No orders to show.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Order</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Date (Jerusalem)</th>
+                        <th scope="col">Paid</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Orders)
+                    {
+                        <tr>
+                            <th scope="row">#@row.Order.Id</th>
+                            <td><a asp-action="Index" asp-route-customerId="@row.Order.CustomerId">@row.CustomerName<br /><small class="muted">@row.Email</small></a></td>
+                            <td>@StoreTime.Local(row.Order.PurchasedAt).ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture)</td>
+                            <td>₪@row.Order.Total.ToString("N2", CultureInfo.InvariantCulture)</td>
+                            <td>
+                                <partial name="_OrderStatus" model="row.Order.Status" />
+                                @if (row.Order.CancelledAt is DateTimeOffset date)
+                                {
+                                    <small class="cancel-date">@StoreTime.Local(date).ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture)</small>
+                                }
+                            </td>
+                            <td><a class="button small" asp-action="Details" asp-route-id="@row.Order.Id">View order</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

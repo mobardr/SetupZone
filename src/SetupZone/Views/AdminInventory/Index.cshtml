@@ -1,0 +1,86 @@
+@model AdminInventoryViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Inventory";
+}
+
+<form class="admin-toolbar" asp-action="Index" method="get">
+    <input asp-for="Search" class="form-control" type="search" maxlength="150"
+           aria-label="Search by product name or SKU" placeholder="Product name or SKU" />
+    <select asp-for="Availability" class="form-select" aria-label="Stock status">
+        <option value="">All stock levels</option>
+        <option value="out-of-stock">Out of Stock</option>
+        <option value="in-stock">In Stock</option>
+    </select>
+    <button class="button primary" type="submit">Filter</button>
+    <a class="button" asp-action="Index">Reset</a>
+</form>
+<div asp-validation-summary="All" role="alert"></div>
+
+<section class="admin-panel">
+    @if (Model.Products.Count == 0)
+    {
+        <p class="empty-state">No products match these filters.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Units</th>
+                        <th scope="col">Availability</th>
+                        <th scope="col">Adjust stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr>
+                            <td>
+                                <div class="item-cell">
+                                    <partial name="_ProductImage" model="product" />
+                                    <div>
+                                        <strong>@product.Name</strong>
+                                        <div class="muted">@product.Sku</div>
+                                        @if (!product.IsVisible)
+                                        {
+                                            <span class="pill muted">Hidden</span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@product.StockQuantity</td>
+                            <td>
+                                @if (product.StockQuantity == 0)
+                                {
+                                    <span class="pill bad">Out of Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="pill good">In Stock</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="Update" asp-route-id="@product.Id" method="post"
+                                      asp-route-search="@Model.Search" asp-route-availability="@Model.Availability"
+                                      class="admin-actions stock-adjustment">
+                                    <select class="form-select" name="Operation" aria-label="Adjustment for @product.Name">
+                                        <option value="add">Add</option>
+                                        <option value="set">Set to</option>
+                                    </select>
+                                    <input class="form-control" name="Quantity" type="number" required
+                                           min="0" max="@(int.MaxValue)" step="1" placeholder="Units"
+                                           aria-label="Quantity for @product.Name" />
+                                    <button type="submit" class="button primary small"
+                                            aria-label="Update stock for @product.Name">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

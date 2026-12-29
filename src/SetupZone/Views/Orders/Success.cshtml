@@ -1,0 +1,17 @@
+@model Order
+@{
+    ViewData["Title"] = "Order confirmed";
+}
+<div class="order-page">
+    <section class="payment-result">
+        <span class="result-symbol" aria-hidden="true">✓</span>
+        <p class="eyebrow">Payment successful</p>
+        <h1>Order confirmed</h1>
+        <p>Thank you for shopping with SetupZone. Track order #@Model.Id in My Orders.</p>
+        <div class="receipt-actions">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="cart-primary">View order</a>
+            <a asp-controller="Products" asp-action="Index" class="cart-secondary">Continue Shopping</a>
+        </div>
+    </section>
+    <partial name="_Receipt" model="Model" />
+</div>

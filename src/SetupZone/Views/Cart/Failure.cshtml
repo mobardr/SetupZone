@@ -1,0 +1,14 @@
+@model string
+@{
+    ViewData["Title"] = "Payment declined";
+}
+<section class="payment-result declined">
+    <span class="result-symbol" aria-hidden="true">×</span>
+    <p class="eyebrow">Payment simulation</p>
+    <h1>Payment declined</h1>
+    <p>The simulated payment failed. Your cart is unchanged and no order was placed.</p>
+    <div class="receipt-actions">
+        <a href="@Model" class="cart-primary">Try again</a>
+        <a asp-action="Index" class="cart-secondary">View cart</a>
+    </div>
+</section>

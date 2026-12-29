@@ -1,0 +1,27 @@
+@model AdminOrderRow
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Order details";
+}
+<div class="admin-toolbar">
+    <a class="button" asp-action="Index">← All orders</a>
+    <a class="button" asp-action="Index" asp-route-customerId="@Model.Order.CustomerId">Customer history</a>
+</div>
+<div class="order-tools admin-panel">
+    <div><strong>@Model.CustomerName</strong><p class="muted">@Model.Email</p></div>
+    @if (Model.Order.Status is not (OrderStatus.Delivered or OrderStatus.Cancelled))
+    {
+    <form class="admin-actions" asp-action="UpdateStatus" asp-route-id="@Model.Order.Id" method="post">
+        <label for="status">Status</label>
+        <select name="status" id="status" class="form-select">
+            @foreach (var status in Enum.GetValues<OrderStatus>().Where(s => s != OrderStatus.Cancelled &&
+                (Model.Order.Status != OrderStatus.Shipped || s == OrderStatus.Delivered)))
+            {
+                <option value="@status" selected="@(status == Model.Order.Status)">@status</option>
+            }
+        </select>
+        <button type="submit" class="button primary">Update status</button>
+    </form>
+    }
+</div>
+<partial name="_Receipt" model="Model.Order" />

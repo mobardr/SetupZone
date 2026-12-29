@@ -1,0 +1,95 @@
+@model AdminProductList
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Products";
+}
+
+<div class="admin-toolbar">
+    <form class="admin-actions product-filters" asp-action="Index" method="get" role="search">
+        <input class="form-control" asp-for="Search" type="search" maxlength="100"
+               placeholder="Name, SKU or category" aria-label="Search products" />
+        <select class="form-select" asp-for="CategoryId" aria-label="Filter by category">
+            <option value="">All categories</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id">@category.Name</option>
+            }
+        </select>
+        <select class="form-select" asp-for="Status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="visible">Visible</option>
+            <option value="hidden">Hidden</option>
+            <option value="out-of-stock">Out of Stock</option>
+        </select>
+        <button class="button" type="submit">Filter</button>
+        <a class="button" asp-action="Index">Reset</a>
+    </form>
+    <a class="button primary" asp-action="Create">Add product</a>
+</div>
+<div asp-validation-summary="All" role="alert"></div>
+<section class="admin-panel">
+    @if (Model.Products.Count == 0)
+    {
+        <p class="empty-state">No matching products. Try a different search or reset the filters.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Product (@Model.Products.Count)</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Base price</th>
+                        <th scope="col">Stock</th>
+                        <th scope="col">Visibility</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model.Products)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <div class="item-cell">
+                                    <partial name="_ProductImage" model="product" />
+                                    <div>@product.Name<br /><small class="muted">@product.Sku</small></div>
+                                </div>
+                            </th>
+                            <td>@product.Category.Name</td>
+                            <td>₪@product.Price.ToString("#,##0.##", CultureInfo.InvariantCulture)</td>
+                            <td>
+                                @if (product.StockQuantity > 0)
+                                {
+                                    @product.StockQuantity
+                                }
+                                else
+                                {
+                                    <span class="pill bad">Out of Stock</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="pill @(product.IsVisible ? "good" : "muted")">
+                                    @(product.IsVisible ? "Visible" : "Hidden")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a class="button small" asp-action="Edit" asp-route-id="@product.Id">Edit</a>
+                                    <form asp-action="SetVisibility" asp-route-id="@product.Id" method="post">
+                                        <input type="hidden" name="visible" value="@(product.IsVisible ? "false" : "true")" />
+                                        <button type="submit" class="button small">@(product.IsVisible ? "Hide" : "Unhide")</button>
+                                    </form>
+                                    <form asp-action="Remove" asp-route-id="@product.Id" method="post"
+                                          data-confirm="Remove @product.Name? Its record will be kept for order history.">
+                                        <button type="submit" class="button small danger">Remove</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

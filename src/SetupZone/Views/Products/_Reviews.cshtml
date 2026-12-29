@@ -1,0 +1,98 @@
+@model ProductDetails
+@{
+    var reviews = Model.Published;
+    var mine = Model.Mine;
+}
+<section id="reviews" class="reviews" aria-labelledby="reviews-title">
+    <div class="review-overview">
+        <p class="eyebrow">Verified buyers</p>
+        <h2 id="reviews-title">Customer reviews</h2>
+        @if (reviews.Count > 0)
+        {
+            <div class="rating-total">
+                <span aria-hidden="true">★</span>
+                <strong>@reviews.Average(r => r.Rating).ToString("0.0", CultureInfo.InvariantCulture)</strong>
+                <span>out of 5 · @reviews.Count @(reviews.Count == 1 ? "review" : "reviews")</span>
+            </div>
+            @for (int star = 5; star >= 1; star--)
+            {
+                var count = reviews.Count(r => r.Rating == star);
+                <div class="rating-bar">
+                    <span>@star ★</span>
+                    <progress max="@reviews.Count" value="@count" aria-label="@star stars"></progress>
+                    <span>@count</span>
+                </div>
+            }
+        }
+        @if (Model.Eligible)
+        {
+            <form class="review-form" asp-controller="Reviews" asp-action="@(mine == null ? "Create" : "Edit")"
+                  asp-route-id="@(mine?.Id ?? Model.Product.Id)" method="post">
+                <fieldset>
+                    <legend>@(mine == null ? "Rate your purchase" : "Edit your review")</legend>
+                    @if (mine?.IsHidden == true)
+                    {
+                        <p class="review-note">Your review is hidden by moderation. Changes stay private until the review is published.</p>
+                    }
+                    <div class="star-picker">
+                        @for (var star = 1; star <= 5; star++)
+                        {
+                            <label>
+                                <input type="radio" name="Rating" value="@star" checked="@(mine?.Rating == star)"
+                                       required aria-label="@star @(star == 1 ? "star" : "stars")" />
+                                <span aria-hidden="true">★</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <label for="review-comment">Review (optional)</label>
+                <textarea id="review-comment" class="form-control" name="Comment" rows="4" maxlength="1500"
+                          placeholder="What worked well? What could be better?">@mine?.Comment</textarea>
+                <p class="review-note">Your name is private. Keep personal details out of the review.</p>
+                <button type="submit" class="cart-primary">@(mine == null ? "Post review" : "Save changes")</button>
+            </form>
+            @if (mine != null)
+            {
+                <button type="button" class="cancel-order" data-open="delete-review">Delete review</button>
+                <dialog class="shop-dialog" id="delete-review" aria-labelledby="delete-title">
+                    <form method="post" asp-controller="Reviews" asp-action="Delete" asp-route-id="@mine.Id">
+                        <h2 id="delete-title">Delete your review?</h2>
+                        <p>This removes your rating and comment permanently.</p>
+                        <div class="dialog-buttons">
+                            <button type="button" class="cart-secondary" data-close autofocus>Keep review</button>
+                            <button type="submit" class="shop-danger">Delete review</button>
+                        </div>
+                    </form>
+                </dialog>
+            }
+        }
+        else
+        {
+            <p class="review-note">Only customers who received this product can review it.</p>
+        }
+    </div>
+    <div class="review-list">
+        @if (reviews.Count == 0)
+        {
+            <div class="review-empty">
+                <span aria-hidden="true">☆ ☆ ☆ ☆ ☆</span>
+                <h3>No reviews yet</h3>
+                <p>Ratings from verified buyers will appear here.</p>
+            </div>
+        }
+        @foreach (var review in reviews)
+        {
+            <article class="review-entry">
+                <header>
+                    <span class="review-stars" aria-label="@review.Rating out of 5 stars">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</span>
+                    <span class="verified-badge">✓ Verified Purchase</span>
+                </header>
+                @if (!string.IsNullOrEmpty(review.Comment))
+                {
+                    <p dir="auto">@review.Comment</p>
+                }
+                <footer>@(review.IsMine ? "Your review" : "SetupZone customer") · @StoreTime.Local(review.UpdatedAt).ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</footer>
+            </article>
+        }
+    </div>
+</section>

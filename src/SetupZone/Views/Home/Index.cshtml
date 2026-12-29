@@ -1,0 +1,70 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+    var product = Model.FeaturedProduct?.Offer.Product;
+}
+
+<section class="hero">
+    <img src="~/images/desk-hero.png" alt="Gaming desk with a curved display and violet lighting" />
+    <div>
+        <p class="eyebrow">Desk &amp; gaming gear</p>
+        <h1>Level up<br /><em>your setup.</em></h1>
+        <div class="shop-cta">
+            <a class="btn details-link" asp-controller="Products" asp-action="Index">
+                Shop Now <span aria-hidden="true">→</span>
+            </a>
+            <span class="product-count">@Model.ProductCount @(Model.ProductCount == 1 ? "product" : "products")</span>
+        </div>
+    </div>
+</section>
+
+<section class="home-section" id="categories">
+    <div class="section-title">
+        <h2>Shop by category</h2>
+        <a asp-controller="Products" asp-action="Index">View all <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="category-grid">
+        @foreach (var category in Model.Categories)
+        {
+            <a class="category-tile" aria-label="@category.Name" asp-controller="Products"
+               asp-action="Index" asp-route-categoryId="@category.Id">
+                <partial name="_ProductImage" model="category.Products.Single()" />
+                <span>@category.Name</span>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="home-section feature">
+    <h2>Featured product</h2>
+    @if (product is null)
+    {
+        <p>There is no featured product available right now.</p>
+    }
+    else
+    {
+        <article class="feature-card">
+            <partial name="_ProductImage" model="product" />
+            <div>
+                <p class="eyebrow">@product.Category.Name</p>
+                <h3>@product.Name</h3>
+                <partial name="_CardRating" model="Model.FeaturedProduct" />
+                <p class="description">@product.Description</p>
+                @if (product.StockQuantity == 0)
+                {
+                    <span class="out-of-stock">Out of Stock</span>
+                }
+            </div>
+            <div class="feature-action">
+                <partial name="_Price" model="Model.FeaturedProduct!.Offer" />
+                <a class="btn details-link" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id">
+                    View Details
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 12h16m-7-7 7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+        </article>
+    }
+</section>

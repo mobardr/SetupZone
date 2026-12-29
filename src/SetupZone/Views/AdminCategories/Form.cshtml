@@ -1,0 +1,18 @@
+@model AdminCategoryForm
+@{
+    Layout = "_AdminLayout";
+    var edit = Model.Id.HasValue;
+    ViewData["Title"] = edit ? "Edit category" : "Add category";
+}
+
+<form class="admin-panel admin-form" asp-action="@(edit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
+    <div>
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" required maxlength="80" aria-describedby="name-error" />
+        <span id="name-error" asp-validation-for="Name" role="alert"></span>
+    </div>
+    <div class="admin-actions">
+        <button type="submit" class="button primary">@(edit ? "Save changes" : "Create category")</button>
+        <a class="button" asp-action="Index">Cancel</a>
+    </div>
+</form>

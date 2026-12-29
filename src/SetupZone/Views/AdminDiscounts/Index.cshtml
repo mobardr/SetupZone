@@ -1,0 +1,81 @@
+@model List<PricedProduct>
+@inject PricingService Pricing
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Discounts";
+}
+<form class="admin-toolbar" method="get" asp-action="Index">
+    <input type="search" class="form-control" name="search" maxlength="150" value="@Context.Request.Query["search"]"
+           placeholder="Product name or SKU" aria-label="Product name or SKU" />
+    <label><input type="checkbox" name="activeOnly" value="true"
+                  checked="@(string.Equals(Context.Request.Query["activeOnly"], "true", StringComparison.OrdinalIgnoreCase))" /> Active only</label>
+    <button class="button primary" type="submit">Filter</button>
+    <a class="button" asp-action="Index">Reset</a>
+</form>
+<section class="admin-panel">
+    @if (Model.Count == 0)
+    {
+        <p class="empty-state">No products match these filters.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Current price</th>
+                        <th scope="col">Discount</th>
+                        <th scope="col">Schedule (Jerusalem)</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    var product = item.Product;
+                    <tr>
+                        <th scope="row">
+                            <div class="item-cell">
+                                <partial name="_ProductImage" model="product" />
+                                <div>@product.Name<br /><small class="muted">@product.Sku @(!product.IsVisible ? "· Hidden" : "")</small></div>
+                            </div>
+                        </th>
+                        <td>₪@item.EffectivePrice.ToString("#,##0.##", CultureInfo.InvariantCulture)</td>
+                        @if (product.DiscountPercent is decimal percent)
+                        {
+                            var future = product.DiscountStart > Pricing.Now;
+                            <td>
+                                <span class="pill @(item.ActivePercent.HasValue ? "good" : future ? "warn" : "muted")">
+                                    @percent.ToString("0.##", CultureInfo.InvariantCulture)% · @(item.ActivePercent.HasValue ? "Active" : future ? "Scheduled" : "Expired")
+                                </span>
+                            </td>
+                            <td>
+                                @AdminDiscountForm.LocalTime(product.DiscountStart)?.ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture)<br />
+                                @AdminDiscountForm.LocalTime(product.DiscountEnd)?.ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture)
+                            </td>
+                        }
+                        else
+                        {
+                            <td class="muted">None</td>
+                            <td>—</td>
+                        }
+                        <td>
+                            <div class="admin-actions">
+                                <a class="button small" asp-action="Edit" asp-route-id="@product.Id">@(product.DiscountPercent.HasValue ? "Edit" : "Add discount")</a>
+                                @if (product.DiscountPercent.HasValue)
+                                {
+                                    <form method="post" asp-action="Remove" asp-route-id="@product.Id"
+                                          data-confirm="Remove the discount on @product.Name?">
+                                        <button type="submit" class="button small danger">Remove</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

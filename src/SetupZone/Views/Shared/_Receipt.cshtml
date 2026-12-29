@@ -1,0 +1,102 @@
+@model Order
+<section class="receipt">
+    <header class="receipt-heading">
+        <div>
+            <h2>Order #@Model.Id</h2>
+            <p>@StoreTime.Local(Model.PurchasedAt).ToString("dd MMM yyyy · HH:mm", CultureInfo.InvariantCulture) · Jerusalem time</p>
+        </div>
+        <partial name="_OrderStatus" model="Model.Status" />
+    </header>
+    @if (Model.CancelledAt is DateTimeOffset cancelled)
+    {
+        <ol class="order-timeline cancelled-progress" aria-label="Order progress">
+            <li class="reached">Paid</li>
+            <li class="reached">Cancelled</li>
+            <li class="reached" aria-current="step">Refunded</li>
+        </ol>
+        <div class="refund-note">
+            <strong>Cancelled · @StoreTime.Local(cancelled).ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture) Jerusalem time</strong>
+            <p>Simulated refund of ₪@Model.RefundedAmount!.Value.ToString("N2", CultureInfo.InvariantCulture) recorded. No real payment was made.</p>
+            @if (!string.IsNullOrWhiteSpace(Model.CancellationReason))
+            {
+                <p>Reason · @Model.CancellationReason</p>
+            }
+        </div>
+    }
+    else
+    {
+    <ol class="order-timeline" aria-label="Order progress">
+        @foreach (var step in Enum.GetValues<OrderStatus>().Where(s => s != OrderStatus.Cancelled))
+        {
+            <li class="@(step <= Model.Status ? "reached" : null)" aria-current="@(step == Model.Status ? "step" : null)">@step</li>
+        }
+    </ol>
+    }
+    @if (Model.DeliveryAddress != null)
+    {
+        <section class="delivery-snapshot">
+            <h3>Delivery details</h3>
+            <p>@Model.RecipientName · <bdi>@Model.DeliveryPhone</bdi></p>
+            <p><bdi>@Model.DeliveryAddress</bdi>, <bdi>@Model.City</bdi> @Model.PostalCode</p>
+        </section>
+    }
+    <div class="receipt-lines">
+        @foreach (var item in Model.Items.OrderBy(i => i.ProductId))
+        {
+            <div class="receipt-item">
+                <div class="sz-photo" data-tile="@item.ImageTile">
+                    <img src="@item.ImagePath" alt="@item.ProductName" />
+                </div>
+                <div>
+                    <h3>@item.ProductName</h3>
+                    @if (Model.Status == OrderStatus.Delivered && User.IsInRole(ShopRoles.Customer) &&
+                        ViewData["ReviewableProducts"] is HashSet<int> visible && visible.Contains(item.ProductId))
+                    {
+                        <a class="review-link" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" asp-fragment="reviews">Review product →</a>
+                    }
+                    <div class="paid-price">
+                        @if (item.DiscountPercent is decimal discount)
+                        {
+                            <del>₪@item.OriginalUnitPrice.ToString("N2", CultureInfo.InvariantCulture)</del>
+                            <span class="discount-badge">-@discount.ToString("0.##", CultureInfo.InvariantCulture)%</span>
+                        }
+                        <span>₪@item.UnitPrice.ToString("N2", CultureInfo.InvariantCulture) × @item.Quantity</span>
+                    </div>
+                </div>
+                <strong>₪@item.LineTotal.ToString("N2", CultureInfo.InvariantCulture)</strong>
+            </div>
+        }
+    </div>
+    <div class="receipt-footer">
+        <div>
+            <span class="paid-badge">@(Model.PaymentSucceeded ? "Payment successful" : "Payment failed")</span>
+            <p>Simulated payment · @(Model.IsBuyNow ? "Buy Now" : "Shopping cart")</p>
+        </div>
+        <dl>
+            <div><dt>Subtotal</dt><dd>₪@Model.Subtotal.ToString("N2", CultureInfo.InvariantCulture)</dd></div>
+            <div><dt>Savings</dt><dd>₪@Model.Savings.ToString("N2", CultureInfo.InvariantCulture)</dd></div>
+            <div><dt>Total paid</dt><dd>₪@Model.Total.ToString("N2", CultureInfo.InvariantCulture)</dd></div>
+            @if (Model.RefundedAmount is decimal refund)
+            {
+                <div><dt>Refunded</dt><dd>−₪@refund.ToString("N2", CultureInfo.InvariantCulture)</dd></div>
+            }
+        </dl>
+    </div>
+</section>
+@if (Model.CanCancel && User.IsInRole(ShopRoles.Customer))
+{
+    <button type="button" class="cancel-order" data-open="cancel-@Model.Id">Cancel order</button>
+    <dialog id="cancel-@Model.Id" class="shop-dialog" aria-labelledby="cancel-title-@Model.Id">
+        <form asp-controller="Orders" asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+            <h2 id="cancel-title-@Model.Id">Cancel order #@Model.Id?</h2>
+            <p>All items will return to inventory. A simulated refund of ₪@Model.Total.ToString("N2", CultureInfo.InvariantCulture) will be recorded. This cannot be undone.</p>
+            <label>Reason (optional)
+                <textarea name="reason" maxlength="500" rows="3" class="form-control" placeholder="Leave out personal information"></textarea>
+            </label>
+            <div class="dialog-buttons">
+                <button type="button" class="cart-secondary" data-close autofocus>Keep order</button>
+                <button type="submit" class="shop-danger">Confirm cancellation</button>
+            </div>
+        </form>
+    </dialog>
+}

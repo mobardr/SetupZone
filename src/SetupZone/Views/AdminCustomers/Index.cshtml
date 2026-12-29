@@ -1,0 +1,47 @@
+@model AdminCustomerViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Customers";
+}
+
+<form class="admin-toolbar" asp-action="Index" method="get">
+    <input asp-for="Search" class="form-control" type="search" maxlength="256"
+           aria-label="Search customers by name or email" placeholder="Customer name or email" />
+    <button type="submit" class="button primary">Search</button>
+    <a class="button" asp-action="Index">Reset</a>
+</form>
+<div asp-validation-summary="All" role="alert"></div>
+
+<section class="admin-panel">
+    @if (Model.Customers.Count == 0)
+    {
+        <p class="empty-state">
+            @(string.IsNullOrWhiteSpace(Model.Search) ? "No registered customers yet." : "No customers match your search.")
+        </p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Email address</th>
+                        <th scope="col">Order history</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <tr>
+                            <th scope="row">@customer.FirstName @customer.LastName</th>
+                            <td>@(customer.Email ?? "No email on file")</td>
+                            <td><a class="button small" asp-controller="AdminOrders" asp-action="Index"
+                                   asp-route-customerId="@customer.Id">View orders</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

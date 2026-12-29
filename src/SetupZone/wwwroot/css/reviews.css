@@ -1,0 +1,89 @@
+.reviews {
+    display: grid;
+    grid-template-columns: minmax(17rem, 1fr) minmax(0, 1.8fr);
+    gap: clamp(1.25rem, 4vw, 4rem);
+    margin: 3rem 0;
+    border-top: 1px solid #342d43;
+    padding-top: 2.4rem;
+    scroll-margin-top: 6rem;
+}
+.reviews h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); margin: .4rem 0 1.2rem; }
+.rating-total, .rating-bar, .review-entry header, .dialog-buttons, .refund-summary, .moderation-row {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    flex-wrap: wrap;
+}
+.rating-total { margin-bottom: 1.2rem; }
+.rating-total strong { font-size: 2rem; line-height: 1; }
+.rating-total span:first-child, .review-stars, .card-rating span { color: #e1bdff; }
+.rating-total span:first-child { font-size: 1.6rem; }
+.rating-bar { flex-wrap: nowrap; margin-top: .35rem; font-variant-numeric: tabular-nums; }
+.rating-bar progress { flex: 1; min-width: 0; height: .55rem; accent-color: #bf95ff; }
+.review-overview, .review-list, .moderation-row > div { min-width: 0; }
+.review-note, .review-entry footer, .review-empty p, .card-rating, .rating-total span:last-child,
+.rating-bar, .shop-dialog p, .refund-summary, .cancel-date { font-size: .88rem; color: #c1b8d2; }
+.card-rating { width: fit-content; display: inline-block; margin: .2rem 0 .6rem; }
+.card-rating:hover, .review-link { color: #d8bbff; text-decoration: underline; }
+.review-link { display: inline-block; font-size: .86rem; margin-top: .35rem; }
+.review-form { padding-top: 1.2rem; margin-top: 1.4rem; border-top: 1px solid #342d43; }
+.review-form legend { float: none; font-weight: 600; font-size: 1.1rem; }
+.review-form textarea, .shop-dialog textarea { background: #100e19; border-color: #514463; margin-top: .4rem; }
+.review-form textarea:focus, .shop-dialog textarea:focus { border-color: #bf95ff; box-shadow: 0 0 0 3px #bc91ff26; }
+.review-note { margin: .7rem 0 1rem; }
+.star-picker { display: inline-flex; margin-bottom: .8rem; }
+.star-picker label { position: relative; cursor: pointer; }
+.star-picker input { position: absolute; inset: 0; z-index: 1; opacity: 0; width: 100%; cursor: pointer; }
+.star-picker span {
+    display: block; border-radius: .5rem; padding-inline: .2rem; pointer-events: none;
+    color: #786c8b; font-size: 2.15rem; line-height: 1.35; transition: color .15s, transform .15s;
+}
+.star-picker input:focus-visible + span { outline: 2px solid white; }
+.star-picker:not(:hover) label:has(:checked) span,
+.star-picker:not(:hover) label:has(~ label :checked) span,
+.star-picker label:hover span, .star-picker label:has(~ label:hover) span { color: #cfacff; }
+.star-picker label:hover span { transform: translateY(-2px); }
+.review-entry, .review-empty, .shop-dialog {
+    border-radius: 1.1rem; background: linear-gradient(120deg,#1b1729,#12121c);
+    border: 1px solid #39314c; color: #f7f3ff; padding: clamp(1.1rem, 3vw, 1.7rem);
+}
+.review-entry + .review-entry { margin-top: .9rem; }
+.review-entry header, .moderation-row, .refund-summary { justify-content: space-between; }
+.review-entry p, .moderation-row p { margin: .8rem 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.review-entry footer { margin-top: .65rem; }
+.review-stars { font-size: 1.05rem; letter-spacing: .12rem; }
+.verified-badge { color: #9deacb; background: #16352e; border-radius: 2rem; padding: .25rem .6rem; font-size: .78rem; }
+.review-empty { text-align: center; padding-block: 3rem; }
+.review-empty span { font-size: 1.8rem; color: var(--accent); }
+.review-empty h3 { font-size: 1.2rem; margin: .7rem 0; }
+.moderation-row { border-top: 1px solid #373247; margin-top: 1rem; padding-block: 1.25rem .5rem; }
+.moderation-row .review-stars { letter-spacing: normal; margin-inline-start: .6rem; }
+.cancel-order { color: #ffb5ca; padding: .8rem .3rem; background: none; border: none; font-weight: 500; }
+.cancel-order:hover { text-decoration: underline; }
+.shop-dialog { width: min(92vw, 30rem); margin: auto; box-shadow: 0 2rem 6rem #0009; }
+.shop-dialog::backdrop { background: #04030acd; backdrop-filter: blur(5px); }
+.shop-dialog h2 { font-size: 1.45rem; }
+.shop-dialog p { margin-block: 1rem; }
+.shop-dialog label { width: 100%; }
+.dialog-buttons { margin-top: 1rem; }
+.dialog-buttons button { width: auto; flex: 1 1 9rem; padding: .8rem; min-height: 3rem; }
+.shop-danger { background: #ffb5ca; color: #2e0c1d; border: 0; border-radius: .7rem; font-weight: 650; }
+.shop-danger:hover { background: #ffd2df; }
+.status-Cancelled { color: #ffc2d2; background: #482332; }
+.order-timeline.cancelled-progress { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.refund-note { padding: 1rem; background: #241a31; border-radius: .8rem; margin-bottom: .9rem; }
+.refund-summary { padding: 1rem 1.25rem; margin-top: 1rem; }
+.refund-summary strong { color: #f5eaff; margin-left: .4rem; }
+.cancel-date { display: block; margin-top: .35rem; }
+@media (max-width: 1080px) {
+    .admin-sidebar nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+    .reviews { grid-template-columns: minmax(0, 1fr); }
+    .admin-sidebar nav a { flex-direction: column; font-size: .78rem; }
+}
+@media (max-width: 420px) {
+    .admin-sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-sidebar nav a { flex-direction: row; }
+    .dialog-buttons button { flex-basis: 100%; }
+}

@@ -1,0 +1,46 @@
+@model CartViewModel
+<aside class="cart-summary">
+    <h2>Order summary</h2>
+    <dl>
+        <div>
+            <dt>Subtotal (@Model.ItemCount @(Model.ItemCount == 1 ? "item" : "items"))</dt>
+            <dd class="subtotal">₪@Model.Subtotal.ToString("N2", CultureInfo.InvariantCulture)</dd>
+        </div>
+        <div class="summary-savings">
+            <dt>Savings</dt>
+            <dd class="savings">@(Model.Savings > 0 ? "−" : "")₪@Model.Savings.ToString("N2", CultureInfo.InvariantCulture)</dd>
+        </div>
+        <div class="summary-total">
+            <dt>Total</dt>
+            <dd class="total">₪@Model.Total.ToString("N2", CultureInfo.InvariantCulture)</dd>
+        </div>
+    </dl>
+    @if (Model.Payment is null)
+    {
+        @if (Model.CanCheckout)
+        {
+            <a class="cart-primary" asp-action="Checkout">Proceed to Checkout <span aria-hidden="true">→</span></a>
+            <p>Prices and stock are checked again at checkout.</p>
+        }
+        else
+        {
+            <button class="cart-primary" disabled>Proceed to Checkout</button>
+            <p>Only available items are included. Fix the highlighted items to continue.</p>
+        }
+    }
+    else
+    {
+        <form asp-controller="Cart" asp-action="Confirm" method="post" id="payment-form">
+            <input type="hidden" name="CheckoutId" value="@Model.Payment.CheckoutId" />
+            <input type="hidden" name="Review" value="@Model.Payment.Review" />
+            <fieldset>
+                <legend>Payment simulation</legend>
+                <label><input type="radio" name="Outcome" value="Success" checked required /> Approve payment</label>
+                <label><input type="radio" name="Outcome" value="Failure" /> Decline payment</label>
+            </fieldset>
+            <p id="quantity-reminder" role="status" hidden>Apply your quantity changes before paying.</p>
+            <button type="submit" class="cart-primary">Confirm Payment</button>
+            <p>No real charge. No card details required.</p>
+        </form>
+    }
+</aside>

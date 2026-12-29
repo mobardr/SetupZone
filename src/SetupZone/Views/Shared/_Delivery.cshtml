@@ -1,0 +1,26 @@
+@model DeliveryForm
+<div class="account-names">
+    <div>
+        <label asp-for="PhoneNumber"></label>
+        <input asp-for="PhoneNumber" type="tel" class="form-control" autocomplete="tel" pattern="@ContactRules.Phone"
+               title="@ContactRules.PhoneError" placeholder="050-1234567" maxlength="24" />
+        <span asp-validation-for="PhoneNumber"></span>
+    </div>
+    <div>
+        <label asp-for="PostalCode"></label>
+        <input asp-for="PostalCode" class="form-control" autocomplete="postal-code" inputmode="numeric"
+               pattern="@ContactRules.Postal" title="Seven-digit postal code" maxlength="7" />
+        <span asp-validation-for="PostalCode"></span>
+    </div>
+</div>
+<div>
+    <label asp-for="DeliveryAddress"></label>
+    <input asp-for="DeliveryAddress" class="form-control" autocomplete="address-line1"
+           minlength="4" maxlength="180" dir="auto" placeholder="Street, house number and apartment" />
+    <span asp-validation-for="DeliveryAddress"></span>
+</div>
+<div>
+    <label asp-for="City"></label>
+    <input asp-for="City" class="form-control" autocomplete="address-level2" dir="auto" minlength="2" maxlength="80" />
+    <span asp-validation-for="City"></span>
+</div>

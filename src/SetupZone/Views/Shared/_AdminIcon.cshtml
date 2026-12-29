@@ -1,0 +1,20 @@
+@model string
+@{
+    var path = Model switch
+    {
+        "Overview" => "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "Products" => "M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5",
+        "Categories" => "M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18",
+        "Inventory" => "M3 3h18v5H3z M5 8v13h14V8 M10 12h4",
+        "Orders" => "M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 12h6 M9 16h3",
+        "Reviews" => "M12 2l3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z",
+        "Discounts" => "M3 3h9l10 10-9 9L3 12z M8 7a1 1 0 1 0 .01 0",
+        "Customers" => "M9 3a4 4 0 1 0 .01 0 M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M16 3a4 4 0 0 1 0 8 M18 14q4 1 4 7",
+        "Logout" => "M10 3H4v18h6 M9 12h12m-5-5 5 5-5 5",
+        _ => "M5 12h14m-6-6 6 6-6 6"
+    };
+}
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="@path" />
+</svg>

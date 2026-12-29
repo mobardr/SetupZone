@@ -1,0 +1,104 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Shop";
+    var categoryName = Model.Categories.FirstOrDefault(c => c.Id == Model.CategoryId)?.Name;
+    var heading = Model.Search != null ? "Search results" : categoryName ?? "Shop all gear";
+    var hasFilters = Model.CategoryId.HasValue || Model.MinPrice.HasValue ||
+                     Model.MaxPrice.HasValue || Model.Availability != null || Model.DiscountedOnly;
+}
+
+<div class="catalog-heading">
+    <h1>@heading</h1>
+    @if (ViewData.ModelState.IsValid)
+    {
+        <span class="result-count">@Model.Products.Count @(Model.Products.Count == 1 ? "product" : "products")</span>
+    }
+    <div class="sort-control">
+        <label asp-for="Sort">Sort by</label>
+        <select asp-for="Sort" form="catalog-form" class="form-select">
+            <option value="">Featured</option>
+            <option value="popular">Most popular</option>
+            <option value="price-asc">Price low to high</option>
+            <option value="price-desc">Price high to low</option>
+        </select>
+    </div>
+</div>
+
+<div class="catalog">
+    @* These inputs share the header's GET form, so changing one option keeps the others. *@
+    <details class="filters" open>
+        <summary>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" aria-hidden="true">
+                <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+                <circle cx="9.5" cy="7" r="2.5" /><circle cx="14.5" cy="17" r="2.5" />
+            </svg>
+            Filters
+            @if (hasFilters)
+            {
+                <span class="filter-indicator">Active</span>
+            }
+        </summary>
+        <fieldset>
+            <legend>Category</legend>
+            <label><input type="radio" name="CategoryId" form="catalog-form" value="" checked="@(!Model.CategoryId.HasValue)" />All categories</label>
+            @foreach (var category in Model.Categories)
+            {
+                <label>
+                    <input type="radio" name="CategoryId" form="catalog-form" value="@category.Id"
+                           checked="@(Model.CategoryId == category.Id)" />
+                    @category.Name
+                </label>
+            }
+        </fieldset>
+        <fieldset>
+            <legend>Price range (₪)</legend>
+            <div class="price-range">
+                <input asp-for="MinPrice" type="number" min="0" step="0.01" class="form-control"
+                       placeholder="Min" aria-label="Minimum price" form="catalog-form" />
+                <span aria-hidden="true">–</span>
+                <input asp-for="MaxPrice" type="number" min="0" step="0.01" class="form-control"
+                       placeholder="Max" aria-label="Maximum price" form="catalog-form" />
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>Availability</legend>
+            <label><input type="radio" name="Availability" form="catalog-form" value="" checked="@(Model.Availability == null)" />All products</label>
+            <label><input type="radio" name="Availability" form="catalog-form" value="in-stock" checked="@(Model.Availability == "in-stock")" />In stock</label>
+            <label><input type="radio" name="Availability" form="catalog-form" value="out-of-stock" checked="@(Model.Availability == "out-of-stock")" />Out of Stock</label>
+        </fieldset>
+        <fieldset>
+            <legend>Offers</legend>
+            <label><input type="checkbox" name="DiscountedOnly" value="true" form="catalog-form"
+                          checked="@Model.DiscountedOnly" />On sale</label>
+        </fieldset>
+        <button class="btn details-link" type="submit" form="catalog-form">Apply filters</button>
+        <a class="reset-filters" asp-action="Index">Clear all</a>
+    </details>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="empty-results" role="alert">
+            <h2>Check your filters</h2>
+            <div asp-validation-summary="All"></div>
+            <a asp-action="Index">Reset search and filters</a>
+        </div>
+    }
+    else if (Model.Products.Count == 0)
+    {
+        <div class="empty-results">
+            <h2>No products found</h2>
+            <p>Try a different search term or a wider price range.</p>
+            <a asp-action="Index">Clear search and filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var product in Model.Products)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</div>
+<script src="~/js/catalog.js" asp-append-version="true" defer></script>

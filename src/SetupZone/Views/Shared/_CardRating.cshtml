@@ -1,0 +1,5 @@
+@model ProductCard
+<a class="card-rating" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Offer.Product.Id" asp-fragment="reviews">
+    <span aria-hidden="true">★</span>
+    @(Model.Average.HasValue ? $"{Model.Average.Value.ToString("0.0", CultureInfo.InvariantCulture)} / 5 ({Model.Count})" : "No reviews yet")
+</a>

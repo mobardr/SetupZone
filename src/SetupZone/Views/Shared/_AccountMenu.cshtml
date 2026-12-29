@@ -1,0 +1,27 @@
+@inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> Users
+
+<div class="account-menu">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @if (User.IsInRole(ShopRoles.Administrator))
+        {
+            <a class="admin-link" asp-controller="Admin" asp-action="Index">Admin Dashboard</a>
+        }
+        else
+        {
+            var customer = await Users.GetUserAsync(User);
+            <a class="customer-name" asp-controller="Profile" asp-action="Index">
+                <bdi>@customer?.FirstName @customer?.LastName</bdi>
+                <small>My Profile</small>
+            </a>
+        }
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            <button class="account-button" type="submit">Logout</button>
+        </form>
+    }
+    else
+    {
+        <a asp-controller="Account" asp-action="Login">Login</a>
+        <a class="account-button" asp-controller="Account" asp-action="Register">Register</a>
+    }
+</div>

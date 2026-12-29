@@ -1,0 +1,70 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    var sections = new[] { "Overview", "Products", "Categories", "Inventory", "Discounts", "Customers", "Orders", "Reviews" };
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · SetupZone Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/product-images.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-products.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/orders.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reviews.css" asp-append-version="true" />
+    <script src="~/js/admin.js" asp-append-version="true" defer></script>
+</head>
+<body class="admin-shell">
+    <aside class="admin-sidebar">
+        <a asp-controller="Home" asp-action="Index" class="brand">
+            <svg width="32" height="30" viewBox="0 0 34 32" aria-hidden="true">
+                <path fill="#c7aeff" d="M6 2h27l-3 7H3z" />
+                <path fill="#9669ff" d="M21 9h9L12 23H3z" />
+                <path fill="#ab86ff" d="M3 23h27l-3 7H0z" />
+            </svg>
+            <span>Setup<b>Zone</b></span>
+        </a>
+        <nav aria-label="Administration">
+            @foreach (var name in sections)
+            {
+                var target = name == "Overview" ? "Admin" : "Admin" + name;
+                <a asp-controller="@target" asp-action="Index" aria-current="@(current == target ? "page" : null)">
+                    <partial name="_AdminIcon" model="name" /> @name
+                </a>
+            }
+        </nav>
+        <form method="post" asp-controller="Account" asp-action="Logout">
+            <button type="submit"><partial name="_AdminIcon" model="@("Logout")" /> Logout</button>
+        </form>
+    </aside>
+    <main class="admin-content">
+        <header>
+            <div>
+                <p class="eyebrow">Store administration</p>
+                <h1>@ViewData["Title"]</h1>
+            </div>
+            <a class="button" asp-controller="Home" asp-action="Index">View storefront ↗</a>
+        </header>
+        @if (TempData["Success"] is string success)
+        {
+            <p class="notice good" role="status">@success</p>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <p class="notice bad" role="alert">@error</p>
+        }
+        @RenderBody()
+    </main>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <h2 id="confirm-title">Confirm removal</h2>
+        <p id="confirm-message"></p>
+        <form method="dialog" class="admin-actions">
+            <button value="cancel" autofocus class="button">Cancel</button>
+            <button value="confirm" class="button danger">Confirm</button>
+        </form>
+    </dialog>
+</body>
+</html>

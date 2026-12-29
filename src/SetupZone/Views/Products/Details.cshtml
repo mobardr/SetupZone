@@ -1,0 +1,43 @@
+@model ProductDetails
+@{
+    ViewData["Title"] = Model.Offer.Product.Name;
+}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a asp-controller="Home" asp-action="Index">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="@Url.Action("Index")@Context.Request.QueryString">Shop</a>
+    <span aria-hidden="true">/</span>
+    <a asp-action="Index" asp-route-categoryId="@Model.Product.CategoryId">@Model.Product.Category.Name</a>
+</nav>
+<article class="product">
+    <partial name="_ProductImage" model="Model.Product" />
+    <div class="product-info">
+        <div class="d-flex align-items-center justify-content-between">
+            <p class="eyebrow">@Model.Product.Category.Name</p>
+            <span class="sku">SKU @Model.Product.Sku</span>
+        </div>
+        <h1>@Model.Product.Name</h1>
+        <p class="description">@Model.Product.Description</p>
+        <div class="availability d-flex align-items-center gap-4">
+            <partial name="_Price" model="Model.Offer" />
+            @if (Model.Product.StockQuantity > 0)
+            {
+                <span class="in-stock">@Model.Product.StockQuantity in stock</span>
+            }
+            else
+            {
+                <span class="out-of-stock">Out of Stock (0)</span>
+            }
+        </div>
+        <partial name="_PurchaseActions" model="Model.Product" />
+        <h2>Specifications</h2>
+        <ul class="specifications">
+            @foreach (var spec in Model.Product.Specifications.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            {
+                <li>@spec</li>
+            }
+        </ul>
+    </div>
+</article>
+<partial name="_Reviews" model="Model" />

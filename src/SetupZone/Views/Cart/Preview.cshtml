@@ -1,0 +1,50 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+<div class="cart-heading">
+    <h1>Checkout</h1>
+    <span class="simulation-label">Simulated payment</span>
+</div>
+<div class="cart-grid">
+    <div class="cart-list">
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" role="alert"></div>
+        }
+        @if (Model.IsBuyNow)
+        {
+            <p class="buy-note">Buy Now includes only this product. Your shopping cart stays unchanged.</p>
+        }
+        @foreach (var line in Model.Lines)
+        {
+            var product = line.Offer!.Product;
+            <article class="cart-line">
+                <div class="line-photo"><partial name="_ProductImage" model="product" /></div>
+                <div class="line-info">
+                    <h2>@product.Name</h2>
+                    <div class="line-unit"><partial name="_Price" model="line.Offer" /> <span>each</span></div>
+                    <span class="in-stock">@product.StockQuantity in stock</span>
+                </div>
+                <form class="buy-quantity" asp-action="@(Model.IsBuyNow ? "BuyNow" : "Update")"
+                      asp-route-id="@product.Id" method="@(Model.IsBuyNow ? "get" : "post")">
+                    @if (!Model.IsBuyNow)
+                    {
+                        <input type="hidden" name="review" value="true" />
+                    }
+                    <label>Quantity
+                        <input type="number" name="quantity" value="@line.Quantity" min="1" max="@product.StockQuantity" required />
+                    </label>
+                    <button type="submit" class="cart-secondary">Update</button>
+                </form>
+                <strong class="line-total">₪@line.LineTotal.ToString("N2", CultureInfo.InvariantCulture)</strong>
+            </article>
+        }
+        <div class="preview-links">
+            <a class="cart-back" asp-action="Index">@(Model.IsBuyNow ? "View cart" : "← Edit cart")</a>
+            <a class="cart-back" asp-controller="Products" asp-action="Index">Continue Shopping →</a>
+        </div>
+    </div>
+    <partial name="_Summary" model="Model" />
+</div>
+<script src="~/js/checkout.js" asp-append-version="true" defer></script>

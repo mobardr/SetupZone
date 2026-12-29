@@ -1,0 +1,15 @@
+@model PricedProduct
+@if (Model.ActivePercent is decimal percent)
+{
+    <span class="sale-price">
+        <span class="original-price">
+            <del>₪@Model.Product.Price.ToString("#,##0.##", CultureInfo.InvariantCulture)</del>
+            <span class="discount-badge">-@percent.ToString("0.##", CultureInfo.InvariantCulture)%</span>
+        </span>
+        <span class="price">₪@Model.EffectivePrice.ToString("#,##0.##", CultureInfo.InvariantCulture)</span>
+    </span>
+}
+else
+{
+    <span class="price">₪@Model.EffectivePrice.ToString("#,##0.##", CultureInfo.InvariantCulture)</span>
+}

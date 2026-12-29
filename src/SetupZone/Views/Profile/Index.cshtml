@@ -1,0 +1,32 @@
+@model ProfileForm
+@{ ViewData["Title"] = "My Profile"; }
+<section class="profile-panel">
+    <aside class="profile-summary">
+        <span class="eyebrow">Customer account</span>
+        <h1>My Profile</h1>
+        <p>@Model.Email</p>
+        <nav aria-label="Account settings">
+            <a asp-controller="Orders" asp-action="Index">My Orders <span>→</span></a>
+            <a asp-action="ChangePassword">Change password <span>→</span></a>
+            <a asp-action="ChangeEmail">Change email <span>→</span></a>
+        </nav>
+    </aside>
+    <form class="account-form" id="profile-form" asp-action="Index" method="post">
+        <h2>Personal details</h2>
+        <div asp-validation-summary="All" role="alert"></div>
+        <div class="account-names">
+            <div>
+                <label asp-for="FirstName">First name</label>
+                <input asp-for="FirstName" class="form-control" autocomplete="given-name" required />
+            </div>
+            <div>
+                <label asp-for="LastName">Last name</label>
+                <input asp-for="LastName" class="form-control" autocomplete="family-name" required />
+            </div>
+        </div>
+        <h2>Delivery details</h2>
+        <small>All delivery details are optional.</small>
+        <partial name="_Delivery" model="Model" />
+        <button type="submit" class="btn details-link">Save changes</button>
+    </form>
+</section>

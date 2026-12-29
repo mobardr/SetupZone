@@ -1,0 +1,68 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<section class="account-panel">
+    <partial name="_AccountArt" />
+    <form class="account-form" asp-controller="Account" asp-action="Register" method="post">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <h1>Create your account</h1>
+        <div asp-validation-summary="ModelOnly" role="alert"></div>
+
+        <div class="account-names">
+            <div>
+                <label asp-for="FirstName">First Name</label>
+                <input asp-for="FirstName" class="form-control" autocomplete="given-name"
+                       aria-describedby="first-name-error" required />
+                <span asp-validation-for="FirstName" id="first-name-error"></span>
+            </div>
+            <div>
+                <label asp-for="LastName">Last Name</label>
+                <input asp-for="LastName" class="form-control" autocomplete="family-name"
+                       aria-describedby="last-name-error" required />
+                <span asp-validation-for="LastName" id="last-name-error"></span>
+            </div>
+        </div>
+        <div class="account-names">
+        <div>
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" type="email" class="form-control" autocomplete="email"
+                   pattern="@ContactRules.Email" title="@ContactRules.EmailError"
+                   aria-describedby="email-error" required />
+            <span asp-validation-for="Email" id="email-error"></span>
+        </div>
+        <div>
+            <label asp-for="PhoneNumber">Phone (optional)</label>
+            <input asp-for="PhoneNumber" type="tel" class="form-control" autocomplete="tel" maxlength="24"
+                pattern="@ContactRules.Phone" title="@ContactRules.PhoneError" placeholder="050-1234567" />
+            <span asp-validation-for="PhoneNumber"></span>
+        </div>
+        </div>
+        <div>
+            <label asp-for="Password">Password</label>
+            <div class="password-field">
+                <input asp-for="Password" type="password" class="form-control" autocomplete="new-password"
+                       aria-describedby="password-hint password-error" maxlength="128" required />
+                <button type="button" class="password-toggle" aria-controls="Password" hidden>Show</button>
+            </div>
+            <small id="password-hint">Use 8–128 characters with uppercase and lowercase letters, a number and a symbol.</small>
+            <span asp-validation-for="Password" id="password-error"></span>
+        </div>
+        <div>
+            <label asp-for="ConfirmPassword">Confirm Password</label>
+            <div class="password-field">
+                <input asp-for="ConfirmPassword" type="password" class="form-control" autocomplete="new-password"
+                       aria-describedby="confirm-error" maxlength="128" required />
+                <button type="button" class="password-toggle" aria-controls="ConfirmPassword" hidden>Show</button>
+            </div>
+            <span asp-validation-for="ConfirmPassword" id="confirm-error"></span>
+        </div>
+
+        <button class="btn details-link" type="submit">Register</button>
+        <div class="account-actions">
+            <a asp-action="Login" asp-route-returnUrl="@Model?.ReturnUrl">Back to login</a>
+        </div>
+    </form>
+</section>
+<script src="~/js/password.js" asp-append-version="true" defer></script>

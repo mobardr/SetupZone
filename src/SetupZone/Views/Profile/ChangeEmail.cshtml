@@ -1,0 +1,24 @@
+@model ChangeEmailForm
+@{ ViewData["Title"] = "Change email"; }
+<section class="account-panel">
+    <partial name="_AccountArt" />
+    <form asp-action="ChangeEmail" class="account-form" method="post">
+        <h1>@ViewData["Title"]</h1>
+        <div asp-validation-summary="All" role="alert"></div>
+        <div>
+            <label asp-for="CurrentPassword">Current password</label>
+            <div class="password-field">
+                <input asp-for="CurrentPassword" class="form-control" autocomplete="current-password" required />
+                <button type="button" class="password-toggle" aria-controls="CurrentPassword" hidden>Show</button>
+            </div>
+        </div>
+        <div>
+            <label asp-for="Email">New email</label>
+            <input asp-for="Email" type="email" pattern="@ContactRules.Email" title="@ContactRules.EmailError" class="form-control" autocomplete="email" required />
+            <small>Use the new email the next time you sign in.</small>
+        </div>
+        <button type="submit" class="btn details-link">Save email</button>
+        <p><a asp-action="Index">Back to My Profile</a></p>
+    </form>
+</section>
+<script src="~/js/password.js" asp-append-version="true" defer></script>

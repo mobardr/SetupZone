@@ -1,0 +1,49 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+<div class="cart-heading">
+    <h1>Shopping Cart</h1>
+    @if (Model.Lines.Count > 0)
+    {
+        <button type="button" class="cart-text" id="clear-cart">Clear cart</button>
+    }
+</div>
+@if (Model.Lines.Count == 0)
+{
+    <section class="cart-empty">
+        <svg width="94" height="94" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="47" fill="#271a40" stroke="#513775" />
+            <g stroke="#c8acff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 29h10l8 33h29l8-25H32M44 45v8m10-8v8m10-8v8" />
+                <circle cx="41" cy="71" r="3" /><circle cx="63" cy="71" r="3" />
+                <path d="M55 16v12m-6-6h12m10 1v6m-3-3h6" />
+            </g>
+        </svg>
+        <h2>Your cart is empty</h2>
+        <p>Explore the catalog to find your next setup upgrade.</p>
+        <a class="cart-primary" asp-controller="Products" asp-action="Index">Continue Shopping <span aria-hidden="true">→</span></a>
+    </section>
+}
+else
+{
+    <div class="cart-grid">
+        <div class="cart-list">
+            @foreach (var line in Model.Lines)
+            {
+                <partial name="_CartLine" model="line" />
+            }
+            <a class="cart-back" asp-controller="Products" asp-action="Index"><span aria-hidden="true">←</span> Continue Shopping</a>
+        </div>
+        <partial name="_Summary" model="Model" />
+    </div>
+    <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-info">
+        <h2 id="clear-title">Clear your cart?</h2>
+        <p id="clear-info">This removes all items from your cart on every device.</p>
+        <form asp-action="Clear" method="post">
+            <button type="button" class="cart-secondary" id="cancel-clear" autofocus>Cancel</button>
+            <button type="submit" class="cart-primary">Clear cart</button>
+        </form>
+    </dialog>
+    <script src="~/js/cart.js" asp-append-version="true" defer></script>
+}

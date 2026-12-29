@@ -1,0 +1,58 @@
+@model List<AdminCategoryRow>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Categories";
+}
+
+<div class="admin-toolbar">
+    <p class="muted">Keep at least @AdminCategoryRow.MinimumCategories categories. Only empty categories can be deleted.</p>
+    <a class="button primary" asp-action="Create">Add category</a>
+</div>
+<section class="admin-panel">
+    <div class="table-scroll">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Category</th>
+                    <th scope="col">Products</th>
+                    <th scope="col">Removed</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    var linked = category.ProductCount + category.RemovedCount > 0;
+                    var canDelete = !linked && Model.Count > AdminCategoryRow.MinimumCategories;
+                    <tr>
+                        <th scope="row">@category.Name</th>
+                        <td>
+                            @if (category.ProductCount > 0)
+                            {
+                                <a asp-controller="AdminProducts" asp-action="Index" asp-route-categoryId="@category.Id"
+                                   aria-label="View @category.ProductCount products in @category.Name">
+                                    @category.ProductCount <span aria-hidden="true">→</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="muted">0</span>
+                            }
+                        </td>
+                        <td>@category.RemovedCount</td>
+                        <td>
+                            <div class="admin-actions">
+                                <a class="button small" asp-action="Edit" asp-route-id="@category.Id">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@category.Id" method="post"
+                                      data-confirm="Delete the category @category.Name?">
+                                    <button type="submit" class="button small danger" disabled="@(!canDelete)"
+                                            title="@(linked ? "Linked products must keep their category." : null)">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

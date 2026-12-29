@@ -1,0 +1,11 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+<div class="order-page">
+    <div class="cart-heading">
+        <h1>Order details</h1>
+        <a class="cart-back" asp-action="Index">← My Orders</a>
+    </div>
+    <partial name="_Receipt" model="Model" />
+</div>
